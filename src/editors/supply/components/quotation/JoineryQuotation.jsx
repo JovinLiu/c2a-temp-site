@@ -221,7 +221,10 @@ export default function JoineryQuotation({ data, update, totals }) {
                 {totals.totalArea.toFixed(2)} m²
               </td>
               <th colSpan="3">
-                <BilingualHeader en="Total Price" zh="总价格" />
+                <BilingualHeader
+                  en="Total Price Including All Hardware and Accessories"
+                  zh="总价（含全部五金及配件）"
+                />
               </th>
               <td className="quotation-total-value">
                 <PriceEditor
