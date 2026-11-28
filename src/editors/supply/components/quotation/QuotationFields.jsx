@@ -120,9 +120,10 @@ export function PriceEditor({
   const input = (
     <input
       className={showAutomaticReset ? 'quotation-input--number' : undefined}
-      type="number"
-      min="0"
-      step={showAutomaticReset ? '0.01' : '100'}
+      type={showAutomaticReset ? 'text' : 'number'}
+      inputMode={showAutomaticReset ? 'decimal' : undefined}
+      min={showAutomaticReset ? undefined : '0'}
+      step={showAutomaticReset ? undefined : '100'}
       value={displayedValue}
       placeholder={hasCalculatedPrice ? String(calculatedValue.toFixed(2)) : 'Enter total price'}
       aria-label="Total price override"
@@ -131,7 +132,12 @@ export function PriceEditor({
           ? 'Enter a total to override; clear to calculate automatically / 输入总价覆盖，清空恢复自动计算'
           : undefined
       }
-      onChange={(event) => onChange(event.target.value)}
+      onChange={(event) => {
+        const nextValue = event.target.value;
+        if (!showAutomaticReset || nextValue === '' || /^\d+(?:\.\d*)?$/.test(nextValue)) {
+          onChange(nextValue);
+        }
+      }}
     />
   );
   return (
