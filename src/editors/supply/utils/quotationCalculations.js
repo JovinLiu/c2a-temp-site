@@ -48,8 +48,10 @@ export function calculateJoineryQuotation(joinery) {
 export function calculateStoneQuotation(stone) {
   const rows = stone?.rows || [];
   const calculatedRows = rows.map((row) => {
-    const area = calculateArea(row.length, row.width);
-    return calculateRow(row, area);
+    const calculatedArea = calculateArea(row.length, row.width);
+    const hasAreaOverride = hasEnteredValue(row.areaOverride);
+    const area = hasAreaOverride ? numericValue(row.areaOverride) : calculatedArea;
+    return { ...calculateRow(row, area, hasAreaOverride), calculatedArea, hasAreaOverride };
   });
   const calculatedPrice = calculatedRows.reduce((sum, row) => sum + row.amount, 0);
   const override = numericValue(stone?.totalPriceOverride);

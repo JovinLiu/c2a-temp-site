@@ -1,4 +1,4 @@
-/* Row pricing is an editing control; print retains the original columns. */
+/* Per-square-metre rates are editing controls and stay hidden in print. */
 @media screen {
   .quotation-rate-column .quotation-input {
     background: #f7fafb;
@@ -10,23 +10,6 @@
 @media screen {
   .quotation-table--stone {
     min-width: 1000px;
-  }
-  .quotation-table--stone thead th:nth-child(1),
-  .quotation-table--stone thead th:nth-child(2) {
-    width: 16%;
-  }
-  .quotation-table--stone thead th:nth-child(3),
-  .quotation-table--stone thead th:nth-child(4) {
-    width: 10%;
-  }
-  .quotation-table--stone thead th:nth-child(5) {
-    width: 20%;
-  }
-  .quotation-table--stone thead th:nth-child(6) {
-    width: 16%;
-  }
-  .quotation-table--stone thead th.quotation-rate-column {
-    width: 12%;
   }
 }
 
@@ -94,14 +77,20 @@
   .quotation-table--stone thead th:nth-child(2) {
     width: 14%;
   }
-  .quotation-table--stone thead th:nth-child(5) {
-    width: 16%;
+  .quotation-table--stone thead th:nth-child(3),
+  .quotation-table--stone thead th:nth-child(4),
+  .quotation-table--stone thead th:nth-child(7) {
+    width: 8%;
   }
   .quotation-table--stone thead th:nth-child(6) {
+    width: 16%;
+  }
+  .quotation-table--stone thead th:nth-child(5),
+  .quotation-table--stone thead th.quotation-rate-column {
     width: 10%;
   }
   .quotation-table--stone thead th.quotation-amount-column {
-    width: 14%;
+    width: 12%;
   }
 }
 @media print {
@@ -112,7 +101,7 @@
     width: 12%;
   }
   .quotation-table--stone thead th:nth-child(n) {
-    width: 14.2857%;
+    width: 12.5%;
   }
 }
 

@@ -154,6 +154,75 @@ test('joinery: area overrides survive JSON import and sync to the agreement', ()
   }
 });
 
+test('stone: manual area takes precedence over length and width until reset', () => {
+  const row = { length: '1000', width: '600', rate: '200' };
+  const totals = () => calculateAppendixTotals({ stone: { rows: [row] } }).stone;
+  assert.equal(totals().rows[0].area, 0.6);
+  assert.equal(totals().totalPrice, 120);
+  row.areaOverride = '2.75';
+  assert.equal(totals().rows[0].area, 2.75);
+  assert.equal(totals().totalPrice, 550);
+  row.length = '3000';
+  row.width = '800';
+  assert.equal(totals().rows[0].calculatedArea, 2.4);
+  assert.equal(totals().rows[0].area, 2.75);
+  row.amountOverride = '123.45';
+  row.areaOverride = '4';
+  assert.equal(totals().totalPrice, 123.45);
+  row.amountOverride = '';
+  assert.equal(totals().totalPrice, 800);
+  for (const automatic of ['', undefined, null]) {
+    row.areaOverride = automatic;
+    assert.equal(totals().rows[0].area, 2.4);
+    assert.equal(totals().rows[0].hasAreaOverride, false);
+    assert.equal(totals().totalPrice, 480);
+  }
+});
+
+test('stone: manual area supports missing dimensions and zero without creating an unpriced amount', () => {
+  for (const areaOverride of ['2.5', '0', 0]) {
+    const quotation = { rows: [{ areaOverride, rate: '100' }] };
+    const result = calculateAppendixTotals({ stone: quotation }).stone;
+    assert.equal(result.rows[0].area, Number(areaOverride));
+    assert.equal(result.rows[0].hasAreaOverride, true);
+    assert.equal(result.totalPrice, Number(areaOverride) * 100);
+    assert.equal(result.hasPrice, true);
+    quotation.rows[0].rate = '';
+    assert.equal(calculateAppendixTotals({ stone: quotation }).stone.hasPrice, false);
+  }
+  const result = calculateAppendixTotals({ stone: { rows: [{ rate: '100' }] } }).stone;
+  assert.equal(result.rows[0].hasAreaOverride, false);
+  assert.equal(result.hasPrice, false);
+});
+
+test('stone: area overrides survive JSON import, respect total overrides and sync to the agreement', () => {
+  const saved = {
+    appendix: {
+      stone: {
+        rows: [{ length: '2000', width: '1500', areaOverride: '3.25', rate: '200' }],
+        syncToContractPrice: true,
+      },
+    },
+  };
+  const restore = (data) =>
+    migrateSupplyAgreement(mergeAgreement(defaultAgreement, JSON.parse(JSON.stringify(data))));
+  const restored = restore(saved);
+  assert.equal(restored.appendix.stone.rows[0].areaOverride, '3.25');
+  assert.equal(calculateSupplyAgreementAmounts(restored).stonePrice, 650);
+  restored.appendix.stone.totalPriceOverride = '500';
+  restored.appendix.stone.rows[0].areaOverride = '4';
+  assert.equal(calculateSupplyAgreementAmounts(restored).stonePrice, 500);
+  restored.appendix.stone.totalPriceOverride = '';
+  assert.equal(calculateSupplyAgreementAmounts(restored).stonePrice, 800);
+  restored.appendix.stone.rows[0].areaOverride = '0';
+  assert.equal(calculateSupplyAgreementAmounts(restore(restored)).stonePrice, 0);
+  delete restored.appendix.stone.rows[0].areaOverride;
+  const legacy = restore(restored);
+  const legacyTotals = calculateSupplyAgreementAmounts(legacy);
+  assert.equal(legacyTotals.appendixTotals.stone.rows[0].hasAreaOverride, false);
+  assert.equal(legacyTotals.stonePrice, 600);
+});
+
 test('supply: separate installation fees contribute once to the contract and payment totals', () => {
   const data = mergeAgreement(defaultAgreement, {
     commercial: {

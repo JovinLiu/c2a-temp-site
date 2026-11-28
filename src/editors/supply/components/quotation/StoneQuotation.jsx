@@ -3,6 +3,7 @@ import {
   BilingualHeader,
   EditableTextCell,
   EditableNumber,
+  RowAreaEditor,
   RowAmountEditor,
   PriceEditor,
 } from './QuotationFields.jsx';
@@ -58,6 +59,9 @@ export default function StoneQuotation({ data, update, totals }) {
                 <BilingualHeader en="Width (mm)" zh="宽（毫米）" />
               </th>
               <th>
+                <BilingualHeader en="Area (m²)" zh="面积（平方米）" />
+              </th>
+              <th>
                 <BilingualHeader en="Colour / Pattern" zh="花色" />
               </th>
               <th>
@@ -110,6 +114,13 @@ export default function StoneQuotation({ data, update, totals }) {
                     value={row.width}
                     ariaLabel={`Stone row ${index + 1} width`}
                     onChange={(value) => update(`appendix.stone.rows.${index}.width`, value)}
+                  />
+                </td>
+                <td className="quotation-number quotation-formula">
+                  <RowAreaEditor
+                    row={row}
+                    ariaLabel={`Stone row ${index + 1} area`}
+                    onChange={(value) => update(`appendix.stone.rows.${index}.areaOverride`, value)}
                   />
                 </td>
                 <td>
@@ -167,7 +178,7 @@ export default function StoneQuotation({ data, update, totals }) {
           </tbody>
           <tfoot>
             <tr>
-              <th colSpan="6">
+              <th colSpan="7">
                 <BilingualHeader en="Total Price" zh="总价格" />
               </th>
               <td className="quotation-total-value">

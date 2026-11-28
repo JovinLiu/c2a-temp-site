@@ -16,6 +16,7 @@ export const emptyStoneRow = () => ({
   joineryName: '',
   length: '',
   width: '',
+  areaOverride: '',
   colourPattern: '',
   thickness: '',
   rate: '',

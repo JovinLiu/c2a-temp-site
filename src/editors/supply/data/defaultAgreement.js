@@ -379,6 +379,7 @@ export const defaultAgreement = {
           joineryName: '',
           length: '',
           width: '',
+          areaOverride: '',
           colourPattern: '',
           thickness: '',
           rate: '',
