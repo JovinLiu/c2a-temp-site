@@ -8,7 +8,7 @@
     width: 15%;
   }
   .quotation-table--joinery thead th.quotation-rate-column {
-    width: 12%;
+    width: 6%;
   }
 
   .quotation-rate-column .quotation-input {
@@ -75,10 +75,15 @@
     width: 11%;
   }
   .quotation-table--joinery thead th:nth-child(8) {
-    width: 13%;
+    /* Give descriptions the space freed by halving the two pricing columns. */
+    width: 25%;
   }
   .quotation-table--joinery thead th.quotation-amount-column {
-    width: 12%;
+    width: 6%;
+  }
+  .quotation-table--joinery .quotation-total-value .quotation-price-editor {
+    flex-direction: column;
+    gap: 2px;
   }
   .quotation-table--stone thead th:nth-child(1),
   .quotation-table--stone thead th:nth-child(2) {
