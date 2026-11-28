@@ -119,6 +119,7 @@ export function PriceEditor({
       : (value ?? '');
   const input = (
     <input
+      className={showAutomaticReset ? 'quotation-input--number' : undefined}
       type="number"
       min="0"
       step={showAutomaticReset ? '0.01' : '100'}
