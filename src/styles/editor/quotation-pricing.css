@@ -70,13 +70,20 @@
   .quotation-table--joinery thead th:nth-child(2) {
     width: 9%;
   }
+  .quotation-table--joinery thead th:nth-child(3),
+  .quotation-table--joinery thead th:nth-child(4) {
+    width: 3.5%;
+  }
+  .quotation-table--joinery thead th:nth-child(5) {
+    width: 4.5%;
+  }
   .quotation-table--joinery thead th:nth-child(6),
   .quotation-table--joinery thead th:nth-child(7) {
     width: 11%;
   }
   .quotation-table--joinery thead th:nth-child(8) {
-    /* Give descriptions the space freed by halving the two pricing columns. */
-    width: 25%;
+    /* Give descriptions the space freed by the compact dimensions and pricing. */
+    width: 36.5%;
   }
   .quotation-table--joinery thead th.quotation-amount-column {
     width: 6%;
