@@ -172,6 +172,7 @@ export default function StoneQuotation({ data, update, totals }) {
               </th>
               <td className="quotation-total-value">
                 <PriceEditor
+                  showAutomaticReset
                   value={data.appendix.stone.totalPriceOverride}
                   calculatedValue={totals.totalPrice}
                   hasCalculatedPrice={totals.hasPrice}
