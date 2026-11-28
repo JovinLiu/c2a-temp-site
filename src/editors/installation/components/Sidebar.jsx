@@ -41,7 +41,7 @@ export default function Sidebar({
   const contractSumIsSynced = installationCalculation.hasCalculatedFee;
 
   return (
-    <aside className="sidebar">
+    <aside id="agreement-sidebar" className="sidebar">
       {/* Login removed — app is now open access */}
 
       <div className="editor-switcher">

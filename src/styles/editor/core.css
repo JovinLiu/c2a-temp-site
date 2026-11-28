@@ -1,7 +1,55 @@
 .app-shell {
+  --agreement-sidebar-width: 400px;
   min-height: 100vh;
   display: grid;
-  grid-template-columns: 400px minmax(0, 1fr);
+  grid-template-columns: var(--agreement-sidebar-width) minmax(0, 1fr);
+}
+
+@media screen {
+  .app-shell.app-shell--sidebar-collapsed {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app-shell--sidebar-collapsed > .sidebar {
+    display: none;
+  }
+
+  .app-shell > .sidebar-collapse-toggle {
+    position: fixed;
+    top: 50%;
+    left: var(--agreement-sidebar-width);
+    z-index: 20;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 56px;
+    padding: 0;
+    border: 1px solid var(--sidebar-line);
+    border-left: 0;
+    border-radius: 0 8px 8px 0;
+    background: var(--accent);
+    color: #fff;
+    cursor: pointer;
+    transform: translateY(-50%);
+  }
+
+  .sidebar-collapse-toggle svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .sidebar-collapse-toggle:hover {
+    background: var(--accent-dark);
+  }
+
+  .sidebar-collapse-toggle:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .app-shell--sidebar-collapsed > .sidebar-collapse-toggle {
+    left: 0;
+  }
 }
 
 .sidebar {
@@ -484,7 +532,7 @@
   }
 
   .app-shell {
-    grid-template-columns: 340px minmax(0, 1fr);
+    --agreement-sidebar-width: 340px;
   }
 
   .document {
@@ -515,6 +563,14 @@
   .sidebar {
     position: relative;
     height: auto;
+  }
+
+  .app-shell > .sidebar {
+    padding-left: 40px;
+  }
+
+  .app-shell > .sidebar-collapse-toggle {
+    left: 0;
   }
 
   .preview-area {
