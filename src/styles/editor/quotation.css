@@ -651,22 +651,16 @@
     position: sticky;
     left: 0;
     z-index: 1;
-    background: #fff;
+    background: #edf6fc;
   }
 
   .quotation-table--joinery thead th:nth-child(2),
   .quotation-table--joinery tbody td:nth-child(2) {
     left: var(--quotation-first-column-width, 0px);
-    box-shadow: 5px 0 6px -5px #536069;
   }
 
   .quotation-table--joinery thead th:nth-child(-n + 2) {
     z-index: 2;
-    background: #f3f4f5;
-  }
-
-  .quotation-table--joinery tbody tr:nth-child(even) td:nth-child(-n + 2) {
-    background: #fbfcfc;
   }
 
   .quotation-table--joinery tbody tr.quotation-drop-target td:nth-child(-n + 2) {
