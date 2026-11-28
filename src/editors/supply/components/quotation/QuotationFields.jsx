@@ -103,26 +103,61 @@ export function RowAreaEditor({ row, ariaLabel, onChange }) {
   );
 }
 
-export function PriceEditor({ value, calculatedValue, hasCalculatedPrice, onChange }) {
+export function PriceEditor({
+  value,
+  calculatedValue,
+  hasCalculatedPrice,
+  onChange,
+  showAutomaticReset = false,
+}) {
+  const hasOverride = value !== '' && value !== null && value !== undefined;
+  const displayedValue =
+    showAutomaticReset && !hasOverride
+      ? hasCalculatedPrice
+        ? calculatedValue.toFixed(2)
+        : ''
+      : (value ?? '');
+  const input = (
+    <input
+      type="number"
+      min="0"
+      step={showAutomaticReset ? '0.01' : '100'}
+      value={displayedValue}
+      placeholder={hasCalculatedPrice ? String(calculatedValue.toFixed(2)) : 'Enter total price'}
+      aria-label="Total price override"
+      title={
+        showAutomaticReset
+          ? 'Enter a total to override; clear to calculate automatically / 输入总价覆盖，清空恢复自动计算'
+          : undefined
+      }
+      onChange={(event) => onChange(event.target.value)}
+    />
+  );
   return (
     <>
       <div className="quotation-price-editor no-print">
         <span>AUD</span>
-        <input
-          type="number"
-          min="0"
-          step="100"
-          value={value}
-          placeholder={
-            hasCalculatedPrice ? String(calculatedValue.toFixed(2)) : 'Enter total price'
-          }
-          aria-label="Total price override"
-          onChange={(event) => onChange(event.target.value)}
-        />
+        {showAutomaticReset ? (
+          <div className="quotation-row-amount-editor">
+            {input}
+            {hasOverride && (
+              <button
+                type="button"
+                onClick={() => onChange('')}
+                aria-label="Total price restore automatic calculation"
+                title="Restore calculated total / 恢复自动计算总价"
+              >
+                自动
+              </button>
+            )}
+          </div>
+        ) : (
+          input
+        )}
       </div>
       <span className="print-only">
-        {hasCalculatedPrice || value !== ''
-          ? formatCurrency(value !== '' ? value : calculatedValue)
+        {hasCalculatedPrice || hasOverride
+          ? formatCurrency(hasOverride ? value : calculatedValue)
           : '[Insert amount]'}
       </span>
     </>

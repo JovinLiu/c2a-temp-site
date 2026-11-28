@@ -225,6 +225,7 @@ export default function JoineryQuotation({ data, update, totals }) {
               </th>
               <td className="quotation-total-value">
                 <PriceEditor
+                  showAutomaticReset
                   value={data.appendix.joinery.totalPriceOverride}
                   calculatedValue={totals.totalPrice}
                   hasCalculatedPrice={totals.hasPrice}
