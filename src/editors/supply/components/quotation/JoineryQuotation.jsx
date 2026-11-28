@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'react';
 import useQuotationRowOrder from './useQuotationRowOrder.js';
 import {
   BilingualHeader,
@@ -11,6 +12,23 @@ import QuotationHeader from './QuotationHeader.jsx';
 import { emptyJoineryRow } from '../../data/quotationRows.js';
 
 export default function JoineryQuotation({ data, update, totals }) {
+  const scrollRef = useRef(null);
+  useLayoutEffect(() => {
+    const container = scrollRef.current;
+    const firstColumn = container.querySelector('thead th');
+    // Table layout can adjust percentage widths, so use the rendered cell width.
+    const updateColumnWidth = () => {
+      container.style.setProperty(
+        '--quotation-first-column-width',
+        `${firstColumn.getBoundingClientRect().width}px`,
+      );
+    };
+    updateColumnWidth();
+    const observer = new ResizeObserver(updateColumnWidth);
+    observer.observe(firstColumn);
+    return () => observer.disconnect();
+  }, []);
+
   const rowOrder = useQuotationRowOrder(data.appendix.joinery.rows, (rows) =>
     update('appendix.joinery.rows', rows),
   );
@@ -44,7 +62,7 @@ export default function JoineryQuotation({ data, update, totals }) {
         </label>
       </div>
 
-      <div className="quotation-table-scroll">
+      <div className="quotation-table-scroll" ref={scrollRef}>
         <table className="quotation-table quotation-table--joinery">
           <thead>
             <tr>

@@ -625,3 +625,51 @@
     vertical-align: middle;
   }
 }
+
+/* Keep space and joinery names visible while editing the wide quotation. */
+@media screen {
+  .quotation-sheet--joinery .quotation-table-scroll {
+    isolation: isolate;
+  }
+
+  .quotation-table--joinery {
+    /* Separate borders move with sticky cells instead of scrolling away. */
+    border-collapse: separate;
+    border-spacing: 0;
+    border-top: 1px solid #7d858b;
+    border-left: 1px solid #7d858b;
+  }
+
+  .quotation-table--joinery th,
+  .quotation-table--joinery td {
+    border-top: 0;
+    border-left: 0;
+  }
+
+  .quotation-table--joinery thead th:nth-child(-n + 2),
+  .quotation-table--joinery tbody td:nth-child(-n + 2) {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: #fff;
+  }
+
+  .quotation-table--joinery thead th:nth-child(2),
+  .quotation-table--joinery tbody td:nth-child(2) {
+    left: var(--quotation-first-column-width, 0px);
+    box-shadow: 5px 0 6px -5px #536069;
+  }
+
+  .quotation-table--joinery thead th:nth-child(-n + 2) {
+    z-index: 2;
+    background: #f3f4f5;
+  }
+
+  .quotation-table--joinery tbody tr:nth-child(even) td:nth-child(-n + 2) {
+    background: #fbfcfc;
+  }
+
+  .quotation-table--joinery tbody tr.quotation-drop-target td:nth-child(-n + 2) {
+    background: #eff6ff;
+  }
+}
