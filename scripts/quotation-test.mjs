@@ -153,3 +153,100 @@ test('joinery: area overrides survive JSON import and sync to the agreement', ()
     assert.equal(result.totalPrice, 300);
   }
 });
+
+test('supply: separate installation fees contribute once to the contract and payment totals', () => {
+  const data = mergeAgreement(defaultAgreement, {
+    commercial: {
+      joineryPrice: '40000',
+      stonePrice: '10000',
+      freightCost: '5000',
+      handlingFee: '1000',
+      wasteDisposalFee: '500',
+      installationFee: '12000',
+      stoneInstallationFee: '3000',
+    },
+  });
+  data.paymentStages[0].amount = '2000';
+  const result = calculateSupplyAgreementAmounts(data);
+  assert.equal(result.totalInstallationFee, 15000);
+  assert.equal(result.totalContractPrice, 71500);
+  assert.deepEqual(result.automaticPaymentAmounts, ['2000', 25500, 29000, 7500, 7500]);
+  assert.equal(
+    result.automaticPaymentAmounts.reduce((sum, v) => sum + numericValue(v), 0),
+    71500,
+  );
+});
+
+test('supply: excluding stone removes its product and installation fees without discarding them', () => {
+  const data = mergeAgreement(defaultAgreement, {
+    commercial: {
+      includeStone: false,
+      joineryPrice: '40000',
+      stonePrice: '10000',
+      installationFee: '12000',
+      stoneInstallationFee: '3000',
+    },
+  });
+  const result = calculateSupplyAgreementAmounts(data);
+  assert.equal(result.totalContractPrice, 52000);
+  assert.equal(result.totalInstallationFee, 12000);
+  assert.deepEqual(result.automaticPaymentAmounts.slice(3), [6000, 6000]);
+  assert.equal(data.commercial.stoneInstallationFee, '3000');
+  data.commercial.includeStone = true;
+  assert.equal(calculateSupplyAgreementAmounts(data).totalContractPrice, 65000);
+});
+
+test('supply: blank, zero, decimal and stone-only installation fees are handled independently', () => {
+  const data = mergeAgreement(defaultAgreement, {});
+  const result = () => calculateSupplyAgreementAmounts(data);
+  assert.equal(result().totalContractPrice, '');
+  assert.deepEqual(result().automaticPaymentAmounts.slice(3), ['', '']);
+  data.commercial.stoneInstallationFee = '2400.50';
+  assert.equal(result().totalContractPrice, 2400.5);
+  assert.deepEqual(result().automaticPaymentAmounts.slice(3), [1200.25, 1200.25]);
+  data.commercial.installationFee = '1000.50';
+  assert.equal(result().totalContractPrice, 3401);
+  assert.deepEqual(result().automaticPaymentAmounts.slice(3), [1700.5, 1700.5]);
+  for (const zero of ['0', 0]) {
+    data.commercial.stoneInstallationFee = zero;
+    data.commercial.installationFee = '';
+    assert.equal(result().totalContractPrice, 0);
+    assert.deepEqual(result().automaticPaymentAmounts.slice(3), [0, 0]);
+  }
+  data.commercial.stoneInstallationFee = '';
+  assert.equal(result().totalContractPrice, '');
+  assert.deepEqual(result().automaticPaymentAmounts.slice(3), ['', '']);
+});
+
+test('supply: contract total overrides keep precedence over split installation fees', () => {
+  const data = mergeAgreement(defaultAgreement, {
+    commercial: { installationFee: '1000', stoneInstallationFee: '500' },
+  });
+  for (const override of ['1234.56', '0', 0]) {
+    data.commercial.totalOverride = override;
+    assert.equal(calculateSupplyAgreementAmounts(data).totalContractPrice, override);
+  }
+  data.commercial.totalOverride = '';
+  assert.equal(calculateSupplyAgreementAmounts(data).totalContractPrice, 1500);
+});
+
+test('supply: older saved fees retain their amount and both fees survive JSON round trips', () => {
+  const restore = (value) =>
+    migrateSupplyAgreement(mergeAgreement(defaultAgreement, JSON.parse(JSON.stringify(value))));
+  const old = { commercial: { installationFee: '12000' } };
+  const restored = restore(old);
+  assert.equal(restored.commercial.installationFee, '12000');
+  assert.equal(restored.commercial.stoneInstallationFee, '');
+  assert.equal(calculateSupplyAgreementAmounts(restored).totalContractPrice, 12000);
+  assert.deepEqual(
+    calculateSupplyAgreementAmounts(restored).automaticPaymentAmounts.slice(3),
+    [6000, 6000],
+  );
+  restored.commercial.installationFee = '9000';
+  restored.commercial.stoneInstallationFee = '3000';
+  const reimported = restore(restored);
+  assert.equal(reimported.commercial.installationFee, '9000');
+  assert.equal(reimported.commercial.stoneInstallationFee, '3000');
+  assert.equal(calculateSupplyAgreementAmounts(reimported).totalContractPrice, 12000);
+  assert.deepEqual(old, { commercial: { installationFee: '12000' } });
+});

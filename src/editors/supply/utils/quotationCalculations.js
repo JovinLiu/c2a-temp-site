@@ -67,9 +67,9 @@ export function calculateAppendixTotals(appendix) {
 }
 
 /**
- * Returns the effective agreement prices and the four automatically calculated
- * payment amounts. Quotation totals take precedence whenever their sync switch
- * is enabled and a quotation price is available.
+ * Returns the effective agreement prices, contract total and the four automatically
+ * calculated payment amounts. Quotation totals take precedence whenever their sync
+ * switch is enabled and a quotation price is available.
  */
 export function calculateSupplyAgreementAmounts(data) {
   const appendixTotals = calculateAppendixTotals(data?.appendix);
@@ -104,13 +104,33 @@ export function calculateSupplyAgreementAmounts(data) {
     hasEnteredValue(commercial.freightCost);
 
   const firstPayment = paymentStages[0]?.amount ?? '';
-  const installationFee = commercial.installationFee;
-  const hasInstallationFee = hasEnteredValue(installationFee);
+  // Keep the existing field for joinery so older saved agreements retain their fee.
+  const joineryInstallationFee = commercial.installationFee;
+  const stoneInstallationFee = commercial.includeStone ? commercial.stoneInstallationFee : '';
+  const hasInstallationFee =
+    hasEnteredValue(joineryInstallationFee) || hasEnteredValue(stoneInstallationFee);
+  const totalInstallationFee =
+    numericValue(joineryInstallationFee) + numericValue(stoneInstallationFee);
 
   const handlingFee = commercial.handlingFee;
   const wasteDisposalFee = commercial.wasteDisposalFee;
   const hasThirdPaymentValue =
     hasProductAndFreightValue || hasEnteredValue(handlingFee) || hasEnteredValue(wasteDisposalFee);
+
+  const priceInputs = [
+    joineryPrice,
+    stonePrice,
+    commercial.freightCost,
+    handlingFee,
+    wasteDisposalFee,
+    joineryInstallationFee,
+    stoneInstallationFee,
+  ];
+  const totalContractPrice = hasEnteredValue(commercial.totalOverride)
+    ? commercial.totalOverride
+    : priceInputs.some(hasEnteredValue)
+      ? priceInputs.reduce((sum, value) => sum + numericValue(value), 0)
+      : '';
 
   const automaticPaymentAmounts = [
     firstPayment,
@@ -118,8 +138,8 @@ export function calculateSupplyAgreementAmounts(data) {
     hasThirdPaymentValue
       ? productAndFreightTotal / 2 + numericValue(handlingFee) + numericValue(wasteDisposalFee)
       : '',
-    hasInstallationFee ? numericValue(installationFee) / 2 : '',
-    hasInstallationFee ? numericValue(installationFee) / 2 : '',
+    hasInstallationFee ? totalInstallationFee / 2 : '',
+    hasInstallationFee ? totalInstallationFee / 2 : '',
   ];
 
   return {
@@ -129,6 +149,8 @@ export function calculateSupplyAgreementAmounts(data) {
     joineryIsSynced,
     stoneIsSynced,
     productAndFreightTotal,
+    totalInstallationFee,
+    totalContractPrice,
     automaticPaymentAmounts,
   };
 }

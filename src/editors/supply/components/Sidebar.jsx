@@ -203,23 +203,33 @@ export default function Sidebar({
             onChange={(v) => update('commercial.handlingFee', v)}
           />
         </div>
+        <Field
+          label="Packaging, pallets and waste disposal (AUD) / 包装、托盘及垃圾处理费用"
+          type="number"
+          min="0"
+          step="100"
+          value={data.commercial.wasteDisposalFee}
+          onChange={(v) => update('commercial.wasteDisposalFee', v)}
+        />
         <div className="field-grid">
           <Field
-            label="Packaging, pallets and waste disposal (AUD) / 包装、托盘及垃圾处理费用"
+            label="Joinery installation fee (AUD) / 全屋定制安装费用"
             type="number"
             min="0"
-            step="100"
-            value={data.commercial.wasteDisposalFee}
-            onChange={(v) => update('commercial.wasteDisposalFee', v)}
-          />
-          <Field
-            label="Installation fee (AUD) / 安装费用"
-            type="number"
-            min="0"
-            step="100"
+            step="0.01"
             value={data.commercial.installationFee}
             onChange={(v) => update('commercial.installationFee', v)}
           />
+          {data.commercial.includeStone && (
+            <Field
+              label="Stone installation fee (AUD) / 石材安装费用"
+              type="number"
+              min="0"
+              step="0.01"
+              value={data.commercial.stoneInstallationFee}
+              onChange={(v) => update('commercial.stoneInstallationFee', v)}
+            />
+          )}
         </div>
         <Field
           label="Total override (optional) / 总价手动覆盖（可选）"

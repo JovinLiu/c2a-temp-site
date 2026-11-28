@@ -107,6 +107,7 @@ export const defaultAgreement = {
     handlingFee: '',
     wasteDisposalFee: '',
     installationFee: '',
+    stoneInstallationFee: '',
     totalOverride: '',
     gstWording: 'plus GST',
     priceNote:

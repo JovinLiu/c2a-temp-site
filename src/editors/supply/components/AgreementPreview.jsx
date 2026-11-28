@@ -1,7 +1,7 @@
 import c2aLogo from '../../../assets/c2a-cabinetry-logo.png';
 import QuotationAppendix from './QuotationAppendix.jsx';
 import { calculateSupplyAgreementAmounts } from '../utils/quotationCalculations.js';
-import { formatCurrency, formatDate, numericValue } from '../utils/formatters.js';
+import { formatCurrency, formatDate } from '../utils/formatters.js';
 
 function Value({ children, fallback = '________________' }) {
   const empty = children === '' || children === null || children === undefined;
@@ -88,20 +88,7 @@ export default function AgreementPreview({ data, update }) {
   );
 
   const calculated = calculateSupplyAgreementAmounts(data);
-  const { joineryPrice, stonePrice } = calculated;
-  const priceInputs = [
-    joineryPrice,
-    data.commercial.includeStone ? stonePrice : '',
-    data.commercial.freightCost,
-    data.commercial.handlingFee,
-    data.commercial.wasteDisposalFee,
-    data.commercial.installationFee,
-  ];
-  const calculatedTotal = priceInputs.reduce((sum, value) => sum + numericValue(value), 0);
-  const hasAnyPrice = priceInputs.some(
-    (value) => value !== '' && value !== null && value !== undefined,
-  );
-  const totalValue = data.commercial.totalOverride || (hasAnyPrice ? calculatedTotal : '');
+  const { joineryPrice, stonePrice, totalContractPrice } = calculated;
 
   const paymentMethodsEn = [
     data.payments.bankTransfer ? 'Bank transfer' : null,
@@ -391,10 +378,7 @@ export default function AgreementPreview({ data, update }) {
             </tr>
             <tr>
               <td>
-                <BilingualCell
-                  en="Joinery and Stone Installation Fee"
-                  zh="全屋定制及石材安装费用"
-                />
+                <BilingualCell en="Joinery Installation Fee" zh="全屋定制安装费用" />
               </td>
               <td>
                 <BilingualCell
@@ -403,14 +387,27 @@ export default function AgreementPreview({ data, update }) {
                 />
               </td>
             </tr>
+            {data.commercial.includeStone && (
+              <tr>
+                <td>
+                  <BilingualCell en="Stone Installation Fee" zh="石材安装费用" />
+                </td>
+                <td>
+                  <BilingualCell
+                    en={`${formatCurrency(data.commercial.stoneInstallationFee)} ${data.commercial.gstWording}`}
+                    zh={`${formatCurrency(data.commercial.stoneInstallationFee)}，${gstChinese(data.commercial.gstWording)}`}
+                  />
+                </td>
+              </tr>
+            )}
             <tr className="total-row">
               <td>
                 <BilingualCell en="Total Contract Price" zh="合同总价" />
               </td>
               <td>
                 <BilingualCell
-                  en={`${formatCurrency(totalValue)} ${data.commercial.gstWording}`}
-                  zh={`${formatCurrency(totalValue)}，${gstChinese(data.commercial.gstWording)}`}
+                  en={`${formatCurrency(totalContractPrice)} ${data.commercial.gstWording}`}
+                  zh={`${formatCurrency(totalContractPrice)}，${gstChinese(data.commercial.gstWording)}`}
                 />
               </td>
             </tr>
